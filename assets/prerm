@@ -1,0 +1,28 @@
+#!/bin/bash
+# prerm —— 停止服务；仅 remove/deconfigure 时 disable（升级 disable 会丢开机自启，指南坑 3）
+set -u
+
+APPID="cloudflared"
+LOG="/var/log/${APPID}-maint.log"
+
+touch "$LOG" 2>/dev/null || true
+log() { printf '%s\n' "$*" 2>/dev/null | tee -a "$LOG" 2>/dev/null || true; }
+
+log "=== prerm $1 $(date -Is) ==="
+
+case "$1" in
+  remove|deconfigure|purge)
+    systemctl disable --now cloudflared-ui >/dev/null 2>&1 || true
+    systemctl disable --now cloudflared >/dev/null 2>&1 || true
+    systemctl disable --now cloudflared-restart.path >/dev/null 2>&1 || true
+    log "已停止并禁用 cloudflared / cloudflared-ui / restart.path"
+    ;;
+  *)
+    systemctl stop cloudflared-ui >/dev/null 2>&1 || true
+    systemctl stop cloudflared >/dev/null 2>&1 || true
+    log "已停止服务（保留 enable，升级后仍随开机自启）"
+    ;;
+esac
+
+pkill -u "$APPID" >/dev/null 2>&1 || true
+exit 0

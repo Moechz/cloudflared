@@ -1,0 +1,30 @@
+#!/bin/bash
+# preinst —— 幂等创建专用用户/组；任何失败都不让 dpkg 中止（D-020 经验）
+set -u
+
+APPID="cloudflared"
+LOG="/var/log/${APPID}-maint.log"
+
+mkdir -p /var/log 2>/dev/null || true
+touch "$LOG" 2>/dev/null || true
+log() { printf '%s\n' "$*" 2>/dev/null | tee -a "$LOG" 2>/dev/null || printf '%s\n' "$*"; }
+t() { local s=$1; shift; if command -v timeout >/dev/null 2>&1; then timeout "$s" "$@"; else "$@"; fi; }
+
+log "=== preinst $1 $(date -Is) ==="
+
+if ! getent group "$APPID" >/dev/null 2>&1; then
+  t 10 groupadd --system "$APPID" 2>>"$LOG" || log "警告: groupadd $APPID 失败（继续安装）"
+fi
+if ! getent passwd "$APPID" >/dev/null 2>&1; then
+  if ! t 10 useradd --system --no-create-home --shell /usr/sbin/nologin --gid "$APPID" "$APPID" 2>>"$LOG"; then
+    t 10 useradd --system --no-create-home --shell /usr/sbin/nologin "$APPID" 2>>"$LOG" \
+      || log "警告: 无法创建系统用户 $APPID（服务可能启动失败，但安装继续）"
+  fi
+fi
+
+# 状态目录：token 与运行时数据（systemd StateDirectory 也会兜底）
+mkdir -p "/var/lib/${APPID}" 2>/dev/null || true
+chown "${APPID}:${APPID}" "/var/lib/${APPID}" 2>/dev/null || true
+chmod 0700 "/var/lib/${APPID}" 2>/dev/null || true
+
+exit 0

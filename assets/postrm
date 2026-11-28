@@ -1,0 +1,26 @@
+#!/bin/bash
+# postrm —— purge 清理状态/用户；remove 保留 token（重装免重新配置）
+set -u
+
+APPID="cloudflared"
+LOG="/var/log/${APPID}-maint.log"
+
+touch "$LOG" 2>/dev/null || true
+log() { printf '%s\n' "$*" 2>/dev/null | tee -a "$LOG" 2>/dev/null || true; }
+
+log "=== postrm $1 $(date -Is) ==="
+
+if [ "$1" = "purge" ]; then
+  rm -rf "/var/lib/${APPID}" "/usr/local/${APPID}" "/run/${APPID}"
+  userdel "$APPID" >/dev/null 2>&1 || true
+  groupdel "$APPID" >/dev/null 2>&1 || true
+  rm -f "/etc/nginx/conf.d/${APPID}.conf.disabled"
+  rm -f "$LOG"
+  log "已 purge：删除 token、用户与残留配置"
+elif [ "$1" = "remove" ]; then
+  rm -rf "/run/${APPID}"
+  log "已 remove：保留 /var/lib/${APPID}（tunnel token）"
+fi
+
+systemctl daemon-reload >/dev/null 2>&1 || true
+exit 0

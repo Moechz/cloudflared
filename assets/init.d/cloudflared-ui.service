@@ -1,0 +1,26 @@
+[Unit]
+Description=Cloudflare Tunnel configuration console (loopback only)
+Documentation=https://github.com/Moechz/cloudflared
+After=network.target
+
+[Service]
+Type=simple
+User=cloudflared
+Group=cloudflared
+WorkingDirectory=/var/lib/cloudflared
+Environment=HOME=/var/lib/cloudflared
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 /usr/local/cloudflared/ui/server.py --port 8099 --state-dir /var/lib/cloudflared --webui /usr/local/cloudflared/webui
+TimeoutStartSec=20
+TimeoutStopSec=10
+# 由独立的小后端处理「写 token + 触发重启」，不授予任何特权
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=-/var/lib/cloudflared
+LimitNOFILE=4096
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

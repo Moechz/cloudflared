@@ -1,0 +1,20 @@
+Package: cloudflared
+Version: @VERSION@
+Architecture: @ARCH@
+Maintainer: @MAINTAINER@
+Installed-Size: @SIZE@
+Section: net
+Priority: optional
+Homepage: https://github.com/cloudflare/cloudflared
+Description: Cloudflare Tunnel for TOS 7
+ Exposes services running on this NAS to the Internet through Cloudflare
+ Tunnel, without opening any inbound port. The connector only makes
+ outbound connections to Cloudflare (QUIC/UDP 7844 with HTTP/2 fallback);
+ it runs as a dedicated unprivileged user.
+ .
+ The tunnel token is configured in a small local web console that listens
+ on loopback only and is served through the TOS web UI at /cloudflared/.
+ The token is stored in /var/lib/cloudflared/token (0600); 'apt remove'
+ keeps it, 'apt purge' deletes it.
+ .
+ Upstream author: Cloudflare, Inc. Packaged for TOS by Moechz.

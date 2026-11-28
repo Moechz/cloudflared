@@ -1,0 +1,36 @@
+# Cloudflare Tunnel for TOS —— 隐私政策（C3 合规资产）
+
+最后更新：2026-11-28
+
+本应用是 **Cloudflare cloudflared 的 TerraMaster TOS 移植包**，由 Moechz 打包，
+不属于 TerraMaster 或 Cloudflare 官方应用。
+
+## 一、应用自身处理的数据
+
+| 数据 | 位置 | 用途 | 是否外发 |
+|---|---|---|---|
+| Tunnel Token | `/var/lib/cloudflared/token`（0600） | 认证本连接器到你的 Cloudflare 账号 | 仅发给 Cloudflare 边缘（隧道注册） |
+| 运行状态 | 内存 + systemd journal | 控制台展示、排障 | 否 |
+| 请求计数等指标 | `127.0.0.1:20241/metrics` | 控制台展示 | 否 |
+
+本应用不包含统计 SDK、不采集遥测、不读取 NAS 上的文件内容。
+Tunnel Token 仅在保存时写入本机，**页面不回显、日志不记录**。
+
+## 二、第三方服务
+
+使用本应用即意味着与 Cloudflare 通信：
+
+- **Cloudflare 边缘**（`*.argotunnel.com`，QUIC/UDP 7844 或 TCP 443）：建立隧道连接；
+- **Cloudflare Zero Trust 控制台**：仅在您主动打开时由浏览器访问。
+
+上述通信受 Cloudflare 隐私政策约束：https://www.cloudflare.com/privacypolicy/
+
+## 三、您的选择
+
+- 不配置 token 时连接器不会启动，也不产生任何对外连接；
+- 控制台「清除 token」会删除本机 token 并停止连接器；
+- 卸载：`apt remove` 保留 token；`apt purge` 彻底删除。
+
+## 四、联系方式
+
+问题与隐私相关请求：https://github.com/Moechz/cloudflared/issues

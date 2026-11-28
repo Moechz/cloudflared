@@ -1,0 +1,12 @@
+[Unit]
+Description=Restart cloudflared when the token changes
+Documentation=https://github.com/Moechz/cloudflared
+
+[Path]
+# 控制台写 token 后 touch 这个文件，由 systemd（root）重启主服务。
+# 这样后端只需文件写权限，无需 sudo/polkit 提权。
+PathChanged=/var/lib/cloudflared/restart-request
+Unit=cloudflared-restart.service
+
+[Install]
+WantedBy=multi-user.target

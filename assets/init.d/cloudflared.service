@@ -1,0 +1,34 @@
+[Unit]
+Description=Cloudflare Tunnel connector
+Documentation=https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/
+Wants=network-online.target
+After=network-online.target
+StartLimitBurst=5
+StartLimitIntervalSec=60
+# 未配置 token 时跳过启动（条件不满足 = 不启动，但不算失败）
+ConditionPathExists=/var/lib/cloudflared/token
+
+[Service]
+Type=simple
+User=cloudflared
+Group=cloudflared
+WorkingDirectory=/var/lib/cloudflared
+Environment=HOME=/var/lib/cloudflared
+# 参数全部写死：systemd 不支持 shell 风格 ${VAR:-默认}（指南坑 1）
+# --no-autoupdate：更新由 TOS 应用版本管理，禁止自更新
+ExecStart=/usr/local/cloudflared/bin/cloudflared --no-autoupdate --metrics 127.0.0.1:20241 tunnel run --token-file /var/lib/cloudflared/token
+TimeoutStartSec=30
+TimeoutStopSec=15
+# 生命周期由 TOS 应用中心托管，按规范不配置 Restart/RestartSec
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+StateDirectory=cloudflared
+StateDirectoryMode=0700
+ReadWritePaths=-/var/lib/cloudflared
+LimitNOFILE=65536
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

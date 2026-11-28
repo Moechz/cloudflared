@@ -1,0 +1,183 @@
+[zh-cn]
+name         = "Cloudflare Tunnel"
+auth         = "Cloudflare, Inc."
+version      = "@@VERSION@@"
+descript     = "无需公网 IP、无需在路由器上开放任何入站端口，把 NAS 上的服务安全地发布到公网：本应用运行官方 cloudflared 连接器，只主动向 Cloudflare 建立出站连接（QUIC/UDP 7844，失败时自动回退 HTTP/2）。在控制台粘贴 Cloudflare Zero Trust 里的 Tunnel Token 即可上线，支持随时更换或清除；Token 只保存在本机 /var/lib/cloudflared/token（0600），页面不回显、日志不记录。连接器以专用低权用户运行，更新由应用版本管理，不自行升级。"
+release_note = "首个版本：内置 cloudflared 2026.11.2，支持 x86_64 与 aarch64；提供本地控制台（状态、活跃连接、请求计数、token 配置）。"
+important    = "使用前需要在 Cloudflare Zero Trust 控制台创建 Tunnel 并复制 token。Token 属于敏感凭据：apt remove 会保留、apt purge 才删除；清除 token 后连接器立即停止。本应用只建立出站连接，不开放任何入站端口。"
+
+[zh-hk]
+name         = "Cloudflare Tunnel"
+auth         = "Cloudflare, Inc."
+version      = "@@VERSION@@"
+descript     = "毋須公網 IP、毋須在路由器開放任何入站端口，把 NAS 上的服務安全地發佈到公網：本應用運行官方 cloudflared 連接器，只主動向 Cloudflare 建立出站連線（QUIC/UDP 7844，失敗時自動回退 HTTP/2）。在控制台貼上 Cloudflare Zero Trust 的 Tunnel Token 即可上線，Token 只保存在本機 /var/lib/cloudflared/token（0600），頁面不回顯、日誌不記錄。"
+release_note = "首個版本：內置 cloudflared 2026.11.2，支援 x86_64 與 aarch64；提供本地控制台（狀態、連線數、請求計數、token 設定）。"
+important    = "使用前需在 Cloudflare Zero Trust 建立 Tunnel 並複製 token。Token 屬敏感憑據：apt remove 會保留、apt purge 才刪除。本應用只建立出站連線，不開放任何入站端口。"
+
+[en-us]
+name         = "Cloudflare Tunnel"
+auth         = "Cloudflare, Inc."
+version      = "@@VERSION@@"
+descript     = "Publish services running on this NAS to the Internet without a public IP and without opening any inbound port. This package runs the official cloudflared connector, which only makes outbound connections to Cloudflare (QUIC/UDP 7844, falling back to HTTP/2). Paste the Tunnel Token from Cloudflare Zero Trust into the local console and the connector comes online; you can replace or clear it at any time. The token is stored only in /var/lib/cloudflared/token (0600) and is never echoed back or written to logs. The connector runs as a dedicated unprivileged user and never updates itself."
+release_note = "First release: bundles cloudflared 2026.11.2 for x86_64 and aarch64, with a local console for status, active connections, request counters and token configuration."
+important    = "Create a Tunnel in Cloudflare Zero Trust first and copy its token. The token is a secret: 'apt remove' keeps it, 'apt purge' deletes it; clearing it stops the connector immediately. This app only makes outbound connections and exposes no inbound port."
+
+[fr-fr]
+name         = "Cloudflare Tunnel"
+auth         = "Cloudflare, Inc."
+version      = "@@VERSION@@"
+descript     = "Publiez les services de ce NAS sur Internet sans IP publique et sans ouvrir de port entrant. Ce paquet exécute le connecteur officiel cloudflared, qui n'établit que des connexions sortantes vers Cloudflare (QUIC/UDP 7844, repli HTTP/2). Collez le Tunnel Token depuis Cloudflare Zero Trust dans la console locale ; le jeton est stocké uniquement dans /var/lib/cloudflared/token (0600) et n'est jamais réaffiché ni journalisé."
+release_note = "Première version : cloudflared 2026.11.2 pour x86_64 et aarch64, avec une console locale (état, connexions actives, compteurs de requêtes, configuration du jeton)."
+important    = "Créez d'abord un Tunnel dans Cloudflare Zero Trust et copiez son jeton. Le jeton est un secret : 'apt remove' le conserve, 'apt purge' le supprime. L'application n'ouvre aucun port entrant."
+
+[de-de]
+name         = "Cloudflare Tunnel"
+auth         = "Cloudflare, Inc."
+version      = "@@VERSION@@"
+descript     = "Veröffentlichen Sie Dienste dieses NAS im Internet – ohne öffentliche IP und ohne eingehende Ports. Das Paket führt den offiziellen cloudflared-Connector aus, der ausschließlich ausgehende Verbindungen zu Cloudflare aufbaut (QUIC/UDP 7844, Fallback HTTP/2). Fügen Sie das Tunnel-Token aus Cloudflare Zero Trust in die lokale Konsole ein; es wird nur unter /var/lib/cloudflared/token (0600) gespeichert und niemals angezeigt oder protokolliert."
+release_note = "Erste Version: cloudflared 2026.11.2 für x86_64 und aarch64 mit lokaler Konsole (Status, aktive Verbindungen, Anfragezähler, Token-Konfiguration)."
+important    = "Erstellen Sie zuerst einen Tunnel in Cloudflare Zero Trust und kopieren Sie das Token. 'apt remove' behält es, 'apt purge' löscht es. Die App öffnet keine eingehenden Ports."
+
+[it-it]
+name         = "Cloudflare Tunnel"
+auth         = "Cloudflare, Inc."
+version      = "@@VERSION@@"
+descript     = "Pubblica i servizi di questo NAS su Internet senza IP pubblico e senza aprire porte in ingresso. Il pacchetto esegue il connettore ufficiale cloudflared, che apre solo connessioni in uscita verso Cloudflare (QUIC/UDP 7844, fallback HTTP/2). Incolla il Tunnel Token di Cloudflare Zero Trust nella console locale; il token è salvato solo in /var/lib/cloudflared/token (0600) e non viene mai mostrato né registrato nei log."
+release_note = "Prima versione: cloudflared 2026.11.2 per x86_64 e aarch64 con console locale (stato, connessioni attive, contatori richieste, configurazione token)."
+important    = "Crea prima un Tunnel in Cloudflare Zero Trust e copia il token. 'apt remove' lo conserva, 'apt purge' lo elimina. L'app non apre porte in ingresso."
+
+[es-es]
+name         = "Cloudflare Tunnel"
+auth         = "Cloudflare, Inc."
+version      = "@@VERSION@@"
+descript     = "Publica los servicios de este NAS en Internet sin IP pública y sin abrir puertos entrantes. El paquete ejecuta el conector oficial cloudflared, que solo establece conexiones salientes hacia Cloudflare (QUIC/UDP 7844, con retroceso a HTTP/2). Pegue el Tunnel Token de Cloudflare Zero Trust en la consola local; el token solo se guarda en /var/lib/cloudflared/token (0600) y nunca se muestra ni se registra."
+release_note = "Primera versión: cloudflared 2026.11.2 para x86_64 y aarch64 con consola local (estado, conexiones activas, contadores de peticiones, configuración del token)."
+important    = "Cree primero un Tunnel en Cloudflare Zero Trust y copie su token. 'apt remove' lo conserva y 'apt purge' lo elimina. La aplicación no abre puertos entrantes."
+
+[hu-hu]
+name         = "Cloudflare Tunnel"
+auth         = "Cloudflare, Inc."
+version      = "@@VERSION@@"
+descript     = "Tegye elérhetővé a NAS szolgáltatásait az interneten nyilvános IP és bejövő portok nélkül. A csomag a hivatalos cloudflared connectort futtatja, amely csak kimenő kapcsolatot létesít a Cloudflare felé (QUIC/UDP 7844, HTTP/2 visszaeséssel). Illessze be a Cloudflare Zero Trust Tunnel Tokenjét a helyi konzolba; a token csak a /var/lib/cloudflared/token fájlban (0600) tárolódik, és soha nem jelenik meg újra."
+release_note = "Első kiadás: cloudflared 2026.11.2 x86_64 és aarch64 architektúrára, helyi konzollal (állapot, aktív kapcsolatok, kérésszámlálók, token beállítás)."
+important    = "Először hozzon létre Tunnelt a Cloudflare Zero Trustban, és másolja ki a tokent. Az 'apt remove' megőrzi, az 'apt purge' törli. Az alkalmazás nem nyit bejövő portot."
+
+[ja-jp]
+name         = "Cloudflare Tunnel"
+auth         = "Cloudflare, Inc."
+version      = "@@VERSION@@"
+descript     = "グローバル IP も受信ポートの開放も不要で、NAS のサービスをインターネットに公開します。公式 cloudflared コネクタを実行し、Cloudflare へはoutbound接続のみ（QUIC/UDP 7844、失敗時は HTTP/2 にフォールバック）を行います。Cloudflare Zero Trust の Tunnel Token をローカルコンソールに貼り付けるだけで接続できます。Token は /var/lib/cloudflared/token（0600）にのみ保存され、画面にもログにも出ません。"
+release_note = "初回リリース：cloudflared 2026.11.2（x86_64 / aarch64）とローカルコンソール（状態、接続数、リクエスト数、Token 設定）。"
+important    = "事前に Cloudflare Zero Trust で Tunnel を作成し、Token をコピーしてください。Token は機密情報です（apt remove で保持、apt purge で削除）。本アプリは受信ポートを一切開きません。"
+
+[ko-kr]
+name         = "Cloudflare Tunnel"
+auth         = "Cloudflare, Inc."
+version      = "@@VERSION@@"
+descript     = "공인 IP 없이, 인바운드 포트를 열지 않고 NAS 서비스를 인터넷에 게시합니다. 공식 cloudflared 커넥터를 실행하며 Cloudflare로는 아웃바운드 연결만 사용합니다(QUIC/UDP 7844, 실패 시 HTTP/2로 폴백). Cloudflare Zero Trust의 Tunnel Token을 로컬 콘솔에 붙여넣으면 연결됩니다. Token은 /var/lib/cloudflared/token(0600)에만 저장되고 화면이나 로그에 남지 않습니다."
+release_note = "첫 릴리스: cloudflared 2026.11.2(x86_64/aarch64)와 로컬 콘솔(상태, 활성 연결, 요청 수, Token 설정)."
+important    = "먼저 Cloudflare Zero Trust에서 Tunnel을 만들고 Token을 복사하세요. Token은 민감 정보입니다(apt remove 유지, apt purge 삭제). 본 앱은 인바운드 포트를 열지 않습니다."
+
+[pl-pl]
+name         = "Cloudflare Tunnel"
+auth         = "Cloudflare, Inc."
+version      = "@@VERSION@@"
+descript     = "Udostępniaj usługi tego NAS w Internecie bez publicznego IP i bez otwierania portów przychodzących. Pakiet uruchamia oficjalny connector cloudflared, który nawiązuje wyłącznie połączenia wychodzące do Cloudflare (QUIC/UDP 7844, z fallbackiem HTTP/2). Wklej Tunnel Token z Cloudflare Zero Trust w lokalnej konsoli; token jest przechowywany tylko w /var/lib/cloudflared/token (0600) i nigdy nie jest wyświetlany ani logowany."
+release_note = "Pierwsze wydanie: cloudflared 2026.11.2 dla x86_64 i aarch64 z lokalną konsolą (stan, aktywne połączenia, liczniki żądań, konfiguracja tokenu)."
+important    = "Najpierw utwórz Tunnel w Cloudflare Zero Trust i skopiuj token. 'apt remove' zachowuje token, 'apt purge' usuwa. Aplikacja nie otwiera portów przychodzących."
+
+[ru-ru]
+name         = "Cloudflare Tunnel"
+auth         = "Cloudflare, Inc."
+version      = "@@VERSION@@"
+descript     = "Публикуйте сервисы этого NAS в интернете без публичного IP и без открытия входящих портов. Пакет запускает официальный коннектор cloudflared, который устанавливает только исходящие соединения с Cloudflare (QUIC/UDP 7844, с откатом на HTTP/2). Вставьте Tunnel Token из Cloudflare Zero Trust в локальную консоль; токен хранится только в /var/lib/cloudflared/token (0600) и никогда не отображается и не попадает в журналы."
+release_note = "Первый выпуск: cloudflared 2026.11.2 для x86_64 и aarch64 с локальной консолью (статус, активные соединения, счётчики запросов, настройка токена)."
+important    = "Сначала создайте Tunnel в Cloudflare Zero Trust и скопируйте токен. 'apt remove' сохраняет его, 'apt purge' удаляет. Приложение не открывает входящие порты."
+
+[tr-tr]
+name         = "Cloudflare Tunnel"
+auth         = "Cloudflare, Inc."
+version      = "@@VERSION@@"
+descript     = "Bu NAS üzerindeki servisleri genel IP olmadan ve gelen port açmadan internete yayınlayın. Paket, resmi cloudflared bağlayıcısını çalıştırır; yalnızca Cloudflare'e giden bağlantı kurar (QUIC/UDP 7844, başarısızsa HTTP/2'ye düşer). Cloudflare Zero Trust'taki Tunnel Token'ı yerel konsola yapıştırın; token yalnızca /var/lib/cloudflared/token (0600) içinde saklanır, ekranda ve günlükte görünmez."
+release_note = "İlk sürüm: x86_64 ve aarch64 için cloudflared 2026.11.2 ve yerel konsol (durum, etkin bağlantılar, istek sayacı, token yapılandırması)."
+important    = "Önce Cloudflare Zero Trust'ta bir Tunnel oluşturun ve token'ı kopyalayın. 'apt remove' saklar, 'apt purge' siler. Uygulama hiçbir gelen port açmaz."
+
+[pt-pt]
+name         = "Cloudflare Tunnel"
+auth         = "Cloudflare, Inc."
+version      = "@@VERSION@@"
+descript     = "Publique os serviços deste NAS na Internet sem IP público e sem abrir portas de entrada. O pacote executa o conector oficial cloudflared, que só estabelece ligações de saída para a Cloudflare (QUIC/UDP 7844, com recurso a HTTP/2). Cole o Tunnel Token do Cloudflare Zero Trust na consola local; o token é guardado apenas em /var/lib/cloudflared/token (0600) e nunca é mostrado nem registado."
+release_note = "Primeira versão: cloudflared 2026.11.2 para x86_64 e aarch64 com consola local (estado, ligações ativas, contadores de pedidos, configuração do token)."
+important    = "Crie primeiro um Tunnel no Cloudflare Zero Trust e copie o token. 'apt remove' preserva-o, 'apt purge' elimina-o. A aplicação não abre portas de entrada."
+
+[ar-sa]
+name         = "Cloudflare Tunnel"
+auth         = "Cloudflare, Inc."
+version      = "@@VERSION@@"
+descript     = "انشر خدمات هذا الجهاز على الإنترنت دون عنوان IP عام ودون فتح أي منفذ وارد. تشغّل الحزمة موصل cloudflared الرسمي الذي ينشئ اتصالات صادرة فقط نحو Cloudflare ‏(QUIC/UDP 7844 مع الرجوع إلى HTTP/2). ألصق Tunnel Token من Cloudflare Zero Trust في الواجهة المحلية؛ يُحفظ الرمز فقط في ‎/var/lib/cloudflared/token‎ (0600) ولا يظهر في الصفحة أو السجلات."
+release_note = "الإصدار الأول: cloudflared 2026.11.2 لمعماريتي x86_64 وaarch64 مع واجهة محلية (الحالة، الاتصالات النشطة، عدادات الطلبات، إعداد الرمز)."
+important    = "أنشئ Tunnel أولاً في Cloudflare Zero Trust وانسخ الرمز. الرمز سرّي: يحتفظ به 'apt remove' ويحذفه 'apt purge'. لا يفتح التطبيق أي منفذ وارد."
+
+[cs-cz]
+name         = "Cloudflare Tunnel"
+auth         = "Cloudflare, Inc."
+version      = "@@VERSION@@"
+descript     = "Zveřejněte služby tohoto NAS na internetu bez veřejné IP a bez otevírání příchozích portů. Balíček spouští oficiální konektor cloudflared, který navazuje pouze odchozí spojení ke Cloudflare (QUIC/UDP 7844 s návratem na HTTP/2). Vložte Tunnel Token z Cloudflare Zero Trust do místní konzole; token se ukládá pouze do /var/lib/cloudflared/token (0600) a nikdy se nezobrazuje ani nezapisuje do logů."
+release_note = "První vydání: cloudflared 2026.11.2 pro x86_64 a aarch64 s místní konzolí (stav, aktivní spojení, počítadla požadavků, nastavení tokenu)."
+important    = "Nejprve vytvořte Tunnel v Cloudflare Zero Trust a zkopírujte token. 'apt remove' jej zachová, 'apt purge' smaže. Aplikace neotevírá žádné příchozí porty."
+
+[he-il]
+name         = "Cloudflare Tunnel"
+auth         = "Cloudflare, Inc."
+version      = "@@VERSION@@"
+descript     = "פרסם את השירותים של NAS זה באינטרנט בלי IP ציבורי ובלי לפתוח פורטים נכנסים. החבילה מריצה את מחבר cloudflared הרשמי, שפותח רק חיבורים יוצאים אל Cloudflare (QUIC/UDP 7844 עם נפילה ל-HTTP/2). הדבק את Tunnel Token מ-Cloudflare Zero Trust בקונסולה המקומית; האסימון נשמר רק ב-/var/lib/cloudflared/token (0600) ואינו מוצג או נרשם ביומנים."
+release_note = "מהדורה ראשונה: cloudflared 2026.11.2 ל-x86_64 ול-aarch64 עם קונסולה מקומית (מצב, חיבורים פעילים, מוני בקשות, הגדרת אסימון)."
+important    = "צור תחילה Tunnel ב-Cloudflare Zero Trust והעתק את האסימון. 'apt remove' שומר אותו, 'apt purge' מוחק. היישום אינו פותח פורטים נכנסים."
+
+[id-id]
+name         = "Cloudflare Tunnel"
+auth         = "Cloudflare, Inc."
+version      = "@@VERSION@@"
+descript     = "Publikasikan layanan di NAS ini ke internet tanpa IP publik dan tanpa membuka port masuk. Paket ini menjalankan konektor cloudflared resmi yang hanya membuat koneksi keluar ke Cloudflare (QUIC/UDP 7844, dengan fallback HTTP/2). Tempel Tunnel Token dari Cloudflare Zero Trust di konsol lokal; token hanya disimpan di /var/lib/cloudflared/token (0600) dan tidak pernah ditampilkan atau dicatat di log."
+release_note = "Rilis pertama: cloudflared 2026.11.2 untuk x86_64 dan aarch64 dengan konsol lokal (status, koneksi aktif, penghitung permintaan, konfigurasi token)."
+important    = "Buat Tunnel di Cloudflare Zero Trust terlebih dahulu dan salin tokennya. 'apt remove' menyimpan token, 'apt purge' menghapusnya. Aplikasi tidak membuka port masuk."
+
+[nb-no]
+name         = "Cloudflare Tunnel"
+auth         = "Cloudflare, Inc."
+version      = "@@VERSION@@"
+descript     = "Publiser tjenester på denne NAS-en på internett uten offentlig IP og uten å åpne innkommende porter. Pakken kjører den offisielle cloudflared-konnektoren, som bare oppretter utgående forbindelser til Cloudflare (QUIC/UDP 7844, med fallback til HTTP/2). Lim inn Tunnel Token fra Cloudflare Zero Trust i den lokale konsollen; tokenet lagres bare i /var/lib/cloudflared/token (0600) og vises eller logges aldri."
+release_note = "Første utgivelse: cloudflared 2026.11.2 for x86_64 og aarch64 med lokal konsoll (status, aktive forbindelser, forespørsels tellere, token-oppsett)."
+important    = "Opprett først en Tunnel i Cloudflare Zero Trust og kopier tokenet. 'apt remove' beholder det, 'apt purge' sletter det. Appen åpner ingen innkommende porter."
+
+[nl-nl]
+name         = "Cloudflare Tunnel"
+auth         = "Cloudflare, Inc."
+version      = "@@VERSION@@"
+descript     = "Publiceer diensten op deze NAS op internet zonder openbaar IP en zonder inkomende poorten te openen. Het pakket draait de officiële cloudflared-connector, die alleen uitgaande verbindingen naar Cloudflare maakt (QUIC/UDP 7844, met terugval op HTTP/2). Plak het Tunnel Token uit Cloudflare Zero Trust in de lokale console; het token wordt alleen opgeslagen in /var/lib/cloudflared/token (0600) en nooit getoond of gelogd."
+release_note = "Eerste release: cloudflared 2026.11.2 voor x86_64 en aarch64 met lokale console (status, actieve verbindingen, verzoekentellers, tokenconfiguratie)."
+important    = "Maak eerst een Tunnel in Cloudflare Zero Trust en kopieer het token. 'apt remove' bewaart het, 'apt purge' verwijdert het. De app opent geen inkomende poorten."
+
+[sv-se]
+name         = "Cloudflare Tunnel"
+auth         = "Cloudflare, Inc."
+version      = "@@VERSION@@"
+descript     = "Publicera tjänster på denna NAS på internet utan publik IP och utan att öppna inkommande portar. Paketet kör den officiella cloudflared-anslutningen som bara skapar utgående anslutningar till Cloudflare (QUIC/UDP 7844, med fallback till HTTP/2). Klistra in Tunnel Token från Cloudflare Zero Trust i den lokala konsolen; token lagras endast i /var/lib/cloudflared/token (0600) och visas eller loggas aldrig."
+release_note = "Första utgåvan: cloudflared 2026.11.2 för x86_64 och aarch64 med lokal konsol (status, aktiva anslutningar, förfrågningsräknare, tokenkonfiguration)."
+important    = "Skapa först en Tunnel i Cloudflare Zero Trust och kopiera token. 'apt remove' behåller den, 'apt purge' tar bort den. Appen öppnar inga inkommande portar."
+
+[th-th]
+name         = "Cloudflare Tunnel"
+auth         = "Cloudflare, Inc."
+version      = "@@VERSION@@"
+descript     = "เผยแพร่บริการบน NAS นี้สู่อินเทอร์เน็ตโดยไม่ต้องมี IP สาธารณะและไม่ต้องเปิดพอร์ตขาเข้า แพ็กเกจนี้รันตัวเชื่อม cloudflared อย่างเป็นทางการ ซึ่งสร้างเฉพาะการเชื่อมต่อขาออกไปยัง Cloudflare (QUIC/UDP 7844 พร้อม fallback เป็น HTTP/2) วาง Tunnel Token จาก Cloudflare Zero Trust ในคอนโซลภายในเครื่อง token จะถูกเก็บไว้ที่ /var/lib/cloudflared/token (0600) เท่านั้น และจะไม่แสดงหรือบันทึกใน log"
+release_note = "รุ่นแรก: cloudflared 2026.11.2 สำหรับ x86_64 และ aarch64 พร้อมคอนโซลภายในเครื่อง (สถานะ การเชื่อมต่อที่ใช้งาน จำนวนคำขอ การตั้งค่า token)"
+important    = "สร้าง Tunnel ใน Cloudflare Zero Trust ก่อนแล้วคัดลอก token 'apt remove' จะเก็บไว้ 'apt purge' จะลบ แอปนี้ไม่เปิดพอร์ตขาเข้าใด ๆ"
+
+[vi-vn]
+name         = "Cloudflare Tunnel"
+auth         = "Cloudflare, Inc."
+version      = "@@VERSION@@"
+descript     = "Đưa các dịch vụ trên NAS này ra Internet mà không cần IP công cộng và không mở bất kỳ cổng vào nào. Gói này chạy trình kết nối cloudflared chính thức, chỉ tạo kết nối ra ngoài tới Cloudflare (QUIC/UDP 7844, tự động chuyển sang HTTP/2 khi cần). Dán Tunnel Token từ Cloudflare Zero Trust vào bảng điều khiển cục bộ; token chỉ được lưu tại /var/lib/cloudflared/token (0600) và không bao giờ hiển thị lại hay ghi vào nhật ký."
+release_note = "Bản phát hành đầu tiên: cloudflared 2026.11.2 cho x86_64 và aarch64 với bảng điều khiển cục bộ (trạng thái, kết nối hoạt động, số yêu cầu, cấu hình token)."
+important    = "Hãy tạo Tunnel trong Cloudflare Zero Trust trước và sao chép token. 'apt remove' giữ lại token, 'apt purge' sẽ xóa. Ứng dụng không mở cổng vào nào."

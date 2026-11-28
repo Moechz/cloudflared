@@ -1,0 +1,106 @@
+#!/bin/bash
+# postinst —— 幂等；任何失败都不让 dpkg 返回非 0（D-020 经验）
+set -u
+
+APPID="cloudflared"
+UNIT="cloudflared"
+UI_UNIT="cloudflared-ui"
+PATH_UNIT="cloudflared-restart.path"
+APPDIR="/usr/local/${APPID}"
+STATE="/var/lib/${APPID}"
+LOG="/var/log/${APPID}-maint.log"
+
+mkdir -p /var/log 2>/dev/null || true
+touch "$LOG" 2>/dev/null || true
+log()  { printf '%s\n' "$*" 2>/dev/null | tee -a "$LOG" 2>/dev/null || printf '%s\n' "$*"; }
+warn() { printf '警告: %s\n' "$*" 2>/dev/null | tee -a "$LOG" 2>/dev/null || true; }
+t() { local s=$1; shift; if command -v timeout >/dev/null 2>&1; then timeout "$s" "$@"; else "$@"; fi; }
+
+log "=== postinst $1 $(date -Is) ==="
+
+# 1) 用户兜底
+if ! getent passwd "$APPID" >/dev/null 2>&1; then
+  getent group "$APPID" >/dev/null 2>&1 || t 10 groupadd --system "$APPID" 2>>"$LOG" || true
+  t 10 useradd --system --no-create-home --shell /usr/sbin/nologin "$APPID" 2>>"$LOG" \
+    || warn "无法补建系统用户 $APPID"
+fi
+
+# 2) 目录与权限
+mkdir -p "$STATE" 2>/dev/null || true
+chown -R "${APPID}:${APPID}" "$APPDIR" 2>/dev/null || warn "chown 应用目录失败"
+chown "${APPID}:${APPID}" "$STATE" 2>/dev/null || true
+chmod 0700 "$STATE" 2>/dev/null || true
+
+# 3) webui 解压（tar 失败用 python 兜底）
+if [ -f "$APPDIR/webui.bz2" ]; then
+  rm -rf "$APPDIR/webui" 2>/dev/null || true
+  mkdir -p "$APPDIR/webui" 2>/dev/null || true
+  if tar xjf "$APPDIR/webui.bz2" -C "$APPDIR/webui" 2>>"$LOG" \
+     || python3 - "$APPDIR/webui.bz2" "$APPDIR/webui" 2>>"$LOG" <<'PY'
+import bz2, sys, tarfile, io
+data = bz2.decompress(open(sys.argv[1], 'rb').read())
+with tarfile.open(fileobj=io.BytesIO(data)) as tf:
+    tf.extractall(sys.argv[2])
+PY
+  then
+    chmod -R a+rX "$APPDIR/webui" 2>/dev/null || true
+    chown -R "${APPID}:${APPID}" "$APPDIR/webui" 2>/dev/null || true
+    log "webui 已解压"
+  else
+    warn "webui.bz2 解压失败（控制台页面可能不可用）"
+  fi
+fi
+
+# 4) 配置模板（可选环境变量）
+if [ ! -e "$APPDIR/${APPID}.env" ] && [ -f "$APPDIR/${APPID}.env.example" ]; then
+  cp "$APPDIR/${APPID}.env.example" "$APPDIR/${APPID}.env" 2>>"$LOG" \
+    && { chown "${APPID}:${APPID}" "$APPDIR/${APPID}.env" 2>/dev/null || true; chmod 0640 "$APPDIR/${APPID}.env" 2>/dev/null || true; log "已生成 ${APPID}.env"; } \
+    || warn "无法生成 ${APPID}.env"
+fi
+
+# 5) systemd
+if command -v systemctl >/dev/null 2>&1; then
+  t 20 systemctl daemon-reload 2>>"$LOG" || warn "daemon-reload 失败"
+  t 20 systemctl enable "$UNIT" >/dev/null 2>&1 || warn "enable $UNIT 失败"
+  t 20 systemctl enable "$UI_UNIT" >/dev/null 2>&1 || warn "enable $UI_UNIT 失败"
+  t 20 systemctl enable --now "$PATH_UNIT" >/dev/null 2>&1 || warn "enable $PATH_UNIT 失败"
+else
+  warn "未找到 systemctl"
+fi
+
+# 6) nginx 校验（失败回滚本包配置）
+NGINX_CONF="/etc/nginx/conf.d/${APPID}.conf"
+if command -v nginx >/dev/null 2>&1; then
+  if ! t 15 nginx -t 2>>"$LOG"; then
+    warn "nginx -t 失败；临时禁用 $NGINX_CONF"
+    mv -f "$NGINX_CONF" "${NGINX_CONF}.disabled" 2>/dev/null || true
+    t 15 nginx -t 2>>"$LOG" || warn "nginx 配置本身有问题（非本包引起）"
+  fi
+  t 20 systemctl reload nginx 2>>"$LOG" || t 20 systemctl restart nginx 2>>"$LOG" || warn "nginx reload 失败"
+fi
+
+# 7) 启动：控制台必须起；连接器仅在已配置 token 时启动
+ui_rc=0
+if command -v systemctl >/dev/null 2>&1; then
+  t 25 systemctl restart "$UI_UNIT" || ui_rc=$?
+  if [ -s "$STATE/token" ]; then
+    t 40 systemctl restart "$UNIT" || warn "cloudflared 启动失败（token 已配置）"
+  else
+    t 20 systemctl stop "$UNIT" >/dev/null 2>&1 || true
+    log "尚未配置 token，连接器保持待命"
+  fi
+fi
+[ $ui_rc -ne 0 ] && warn "控制台服务启动失败（rc=$ui_rc）"
+
+# 8) 就绪检查
+ready=0
+if command -v curl >/dev/null 2>&1; then
+  for _ in $(seq 1 10); do
+    if curl -fsS -o /dev/null --max-time 1 "http://127.0.0.1:8099/api/status" 2>/dev/null; then ready=1; break; fi
+    sleep 1
+  done
+fi
+[ $ready -eq 1 ] && log "控制台就绪: http://127.0.0.1:8099/" || warn "控制台 10s 内未就绪"
+
+log "安装完成。入口: http://<NAS>:8181/${APPID}/"
+exit 0

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Cloudflare Tunnel">
+  <rect x="43" y="43" width="426" height="426" rx="96" fill="#f48120"/>
+  <path d="M146 352h220a66 66 0 0 0 0-132 99 99 0 0 0-187-22 77 77 0 0 0-33 154z" fill="#ffffff"/>
+  <path d="M256 232v104m0 0-44-44m44 44 44-44" stroke="#f48120" stroke-width="26" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,11 @@
+[Unit]
+Description=Restart cloudflared after token change
+Documentation=https://github.com/Moechz/cloudflared
+
+[Service]
+Type=oneshot
+ExecStartPre=-/bin/rm -f /var/lib/cloudflared/restart-request
+ExecStart=/bin/systemctl restart cloudflared.service
+# token 被清除时条件不满足，restart 会保留上次的 failed 状态；这里主动收敛为 inactive
+ExecStartPost=-/bin/sh -c '[ -e /var/lib/cloudflared/token ] || { /bin/systemctl stop cloudflared.service; /bin/systemctl reset-failed cloudflared.service; }' 
+TimeoutStartSec=45

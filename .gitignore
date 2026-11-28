@@ -1,0 +1,10 @@
+build/
+out/
+.secrets/
+*.deb
+*.deb.sha256
+AGENTS.md
+HANDOFF.md
+docs/
+.DS_Store
+._*

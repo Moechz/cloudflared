@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cloudflare Tunnel</title>
+<style>
+  :root { color-scheme: light dark; --bg:#f5f6f8; --card:#fff; --fg:#1b1c1e; --muted:#6b7280;
+          --line:#e5e7eb; --accent:#f48120; --ok:#16a34a; --warn:#d97706; --err:#dc2626; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#141517; --card:#1d1f22; --fg:#e8e8e8; --muted:#9ca3af; --line:#2c2f34; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:28px 18px; background:var(--bg); color:var(--fg);
+         font:14px/1.65 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; }
+  .wrap { max-width:760px; margin:0 auto; display:grid; gap:16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px 22px; }
+  h1 { font-size:20px; margin:0 0 4px; display:flex; align-items:center; gap:8px; }
+  h1 svg { width:24px; height:24px; }
+  .top { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+  .sub { color:var(--muted); margin:0; }
+  .row { display:flex; gap:12px; flex-wrap:wrap; }
+  .stat { flex:1 1 150px; border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
+  .stat .k { color:var(--muted); font-size:12px; }
+  .stat .v { font-size:18px; font-weight:600; word-break:break-all; }
+  .pill { display:inline-block; padding:2px 10px; border-radius:999px; font-size:12px; font-weight:600; }
+  .pill.ok { background:rgba(22,163,74,.12); color:var(--ok); }
+  .pill.warn { background:rgba(217,119,6,.12); color:var(--warn); }
+  .pill.err { background:rgba(220,38,38,.12); color:var(--err); }
+  .pill.off { background:rgba(107,114,128,.14); color:var(--muted); }
+  label { font-weight:600; display:block; margin:14px 0 6px; }
+  textarea, input { width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:9px;
+                    background:transparent; color:var(--fg); font:13px/1.5 ui-monospace,Menlo,Consolas,monospace; }
+  textarea { min-height:96px; resize:vertical; }
+  .actions { display:flex; gap:10px; margin-top:12px; flex-wrap:wrap; }
+  button { padding:9px 16px; border-radius:9px; border:1px solid var(--line); background:transparent;
+           color:var(--fg); font-weight:600; cursor:pointer; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  button.danger { color:var(--err); border-color:rgba(220,38,38,.4); }
+  button:disabled { opacity:.5; cursor:not-allowed; }
+  .msg { margin-top:12px; font-size:13px; min-height:18px; }
+  .msg.ok { color:var(--ok); } .msg.err { color:var(--err); }
+  details { margin-top:10px; } summary { cursor:pointer; color:var(--muted); }
+  code { background:rgba(127,127,127,.14); padding:1px 6px; border-radius:5px;
+         font:12px ui-monospace,Menlo,Consolas,monospace; }
+  a { color:var(--accent); }
+  .hint { color:var(--muted); font-size:13px; }
+  ol { padding-left:20px; margin:8px 0; } li { margin:4px 0; }
+  select { padding:6px 10px; border-radius:8px; border:1px solid var(--line);
+           background:transparent; color:var(--fg); font-weight:600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="card">
+    <div class="top">
+      <div>
+        <h1>
+          <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="4" width="40" height="40" rx="10" fill="#f48120"/><path d="M14 33h20a6 6 0 0 0 0-12 9 9 0 0 0-17-2 7 7 0 0 0-3 14z" fill="#fff"/><path d="M24 22v9m0 0-4-4m4 4 4-4" stroke="#f48120" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Cloudflare Tunnel
+        </h1>
+        <p class="sub" data-i18n="subtitle"></p>
+      </div>
+      <select id="lang" aria-label="Language">
+        <option value="auto" data-i18n="langAuto"></option>
+        <option value="zh">中文</option>
+        <option value="en">English</option>
+      </select>
+    </div>
+
+    <div class="row" style="margin-top:16px">
+      <div class="stat"><div class="k" data-i18n="svcLabel"></div><div class="v" id="svc">—</div></div>
+      <div class="stat"><div class="k" data-i18n="connLabel"></div><div class="v" id="conn">—</div></div>
+      <div class="stat"><div class="k" data-i18n="reqLabel"></div><div class="v" id="req">—</div></div>
+      <div class="stat"><div class="k" data-i18n="verLabel"></div><div class="v" id="ver" style="font-size:14px">—</div></div>
+    </div>
+    <p class="hint" id="fp" style="margin-top:12px"></p>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:16px;margin:0 0 6px" data-i18n="tokenTitle"></h2>
+    <p class="hint" style="margin:0" data-i18n-html="tokenHint"></p>
+    <ol class="hint">
+      <li data-i18n-html="step1"></li>
+      <li data-i18n-html="step2"></li>
+      <li data-i18n-html="step3"></li>
+    </ol>
+    <label for="token" data-i18n="tokenLabel"></label>
+    <textarea id="token" spellcheck="false" data-i18n-placeholder="tokenPlaceholder"></textarea>
+    <div class="actions">
+      <button class="primary" id="save" data-i18n="saveBtn"></button>
+      <button class="danger" id="clear" data-i18n="clearBtn"></button>
+    </div>
+    <div class="msg" id="msg"></div>
+  </div>
+
+  <div class="card">
+    <details>
+      <summary data-i18n="whyTitle"></summary>
+      <p class="hint" style="margin-top:8px" data-i18n-html="whyBody"></p>
+    </details>
+  </div>
+
+</div>
+
+<script>
+(function () {
+  var I18N = {
+    zh: {
+      subtitle: '把 NAS 上的服务通过 Cloudflare 隧道发布到公网，无需公网 IP、无需开放入站端口。',
+      langAuto: '自动',
+      svcLabel: '连接器状态', connLabel: '活跃连接', reqLabel: '累计请求', verLabel: '版本',
+      stateActive: '运行中', stateInactive: '未运行', stateFailed: '失败', stateUnknown: '未知',
+      fpSet: 'Token：已配置（指纹 {fp}）', fpUnset: 'Token：未配置',
+      tokenTitle: 'Tunnel Token',
+      tokenHint: '在 Cloudflare Zero Trust 控制台创建隧道后复制 token 粘贴到这里。Token 只保存在本机 <code>/var/lib/cloudflared/token</code>（0600），页面不会回显。',
+      step1: '打开 <a href="https://one.dash.cloudflare.com/" target="_blank" rel="noreferrer">Cloudflare Zero Trust</a> → Networks → Tunnels',
+      step2: 'Create a tunnel → 选择 <b>Cloudflared</b> → 复制安装命令里的 token（<code>eyJ...</code> 长串）',
+      step3: '粘贴到下面并保存；保存后连接器会自动重启并上线',
+      tokenLabel: '粘贴 token',
+      tokenPlaceholder: 'eyJhIjoi...（整段粘贴，不要带空格/换行之外的内容）',
+      saveBtn: '保存并重启', clearBtn: '清除 token',
+      msgEmpty: '请先粘贴 token', msgSaving: '保存中…', msgSaved: '已保存，连接器正在重启…',
+      msgSaveFail: '保存失败：', msgCleared: '已清除 token，连接器已停止', msgClearFail: '清除失败：',
+      msgNetFail: '网络错误', confirmClear: '清除本机保存的 token？连接器将停止运行。',
+      whyTitle: '为什么 TOS 7 上升级后原来的 cloudflared 不能用了？',
+      whyBody: '旧的手工安装通常依赖 <code>cloudflared service install</code> 生成的 systemd 单元和 <code>~/.cloudflared</code> 配置。TOS 升级会重建系统分区/服务目录，一旦单元或配置被清掉，进程就不再随开机启动，表现为“cloudflared 不见了”。本应用把连接器做成受管服务：单元、用户、token 位置都固定，升级不会丢；卸载时 <code>apt remove</code> 保留 token，<code>apt purge</code> 才清除。'
+    },
+    en: {
+      subtitle: 'Publish services running on this NAS through a Cloudflare Tunnel — no public IP, no inbound ports.',
+      langAuto: 'Auto',
+      svcLabel: 'Connector', connLabel: 'Active connections', reqLabel: 'Total requests', verLabel: 'Version',
+      stateActive: 'Running', stateInactive: 'Stopped', stateFailed: 'Failed', stateUnknown: 'Unknown',
+      fpSet: 'Token: configured (fingerprint {fp})', fpUnset: 'Token: not configured',
+      tokenTitle: 'Tunnel token',
+      tokenHint: 'Create a tunnel in Cloudflare Zero Trust and paste its token here. The token is stored only on this machine at <code>/var/lib/cloudflared/token</code> (0600) and is never echoed back.',
+      step1: 'Open <a href="https://one.dash.cloudflare.com/" target="_blank" rel="noreferrer">Cloudflare Zero Trust</a> → Networks → Tunnels',
+      step2: 'Create a tunnel → choose <b>Cloudflared</b> → copy the token from the install command (<code>eyJ...</code>)',
+      step3: 'Paste it below and save; the connector restarts automatically',
+      tokenLabel: 'Paste token',
+      tokenPlaceholder: 'eyJhIjoi... (paste the whole string, no extra whitespace)',
+      saveBtn: 'Save & restart', clearBtn: 'Clear token',
+      msgEmpty: 'Please paste a token first', msgSaving: 'Saving…', msgSaved: 'Saved. Restarting the connector…',
+      msgSaveFail: 'Save failed: ', msgCleared: 'Token cleared; the connector has stopped', msgClearFail: 'Clear failed: ',
+      msgNetFail: 'network error', confirmClear: 'Clear the token stored on this machine? The connector will stop.',
+      whyTitle: 'Why did my existing cloudflared stop working after upgrading to TOS 7?',
+      whyBody: 'A manual install usually relied on the systemd unit created by <code>cloudflared service install</code> and the config under <code>~/.cloudflared</code>. A TOS upgrade can rebuild system/service directories, and once the unit or config is gone the process no longer starts at boot — it looks like "cloudflared disappeared". This app packages it as a managed service: unit, user and token path are fixed and survive upgrades; <code>apt remove</code> keeps the token, <code>apt purge</code> removes it.'
+    }
+  };
+
+  var LS_KEY = 'cloudflared-ui/lang';
+  var current = 'zh';
+  var msgKey = null;   // 记住最后一次消息的 i18n key（切换语言时重渲染）
+
+  function detect() {
+    var saved = null;
+    try { saved = localStorage.getItem(LS_KEY); } catch (e) {}
+    if (saved === 'zh' || saved === 'en') return saved;
+    var langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en'];
+    for (var i = 0; i < langs.length; i++) {
+      var l = String(langs[i] || '').toLowerCase();
+      if (l.indexOf('zh') === 0) return 'zh';
+      if (l.indexOf('en') === 0) return 'en';
+    }
+    return 'en';
+  }
+
+  var T = function (key) { return (I18N[current] && I18N[current][key]) || (I18N.en[key] || key); };
+
+  function apply() {
+    document.documentElement.lang = current === 'zh' ? 'zh-CN' : 'en';
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      el.textContent = T(el.getAttribute('data-i18n'));
+    });
+    document.querySelectorAll('[data-i18n-html]').forEach(function (el) {
+      el.innerHTML = T(el.getAttribute('data-i18n-html'));
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) {
+      el.setAttribute('placeholder', T(el.getAttribute('data-i18n-placeholder')));
+    });
+    if (msgKey) renderMsg(msgKey.key, msgKey.kind, msgKey.vars);
+    refresh();
+  }
+
+  var msg = document.getElementById('msg');
+  function renderMsg(key, kind, vars) {
+    var text = T(key);
+    if (vars) Object.keys(vars).forEach(function (k) { text = text.replace('{' + k + '}', vars[k]); });
+    msg.textContent = text;
+    msg.className = 'msg ' + (kind || '');
+  }
+  function setMsg(key, kind, vars) { msgKey = { key: key, kind: kind, vars: vars }; renderMsg(key, kind, vars); }
+
+  function q(id) { return document.getElementById(id); }
+  function api(method, path, body) {
+    var headers = { 'X-Requested-With': 'cloudflared-ui' };
+    if (body) headers['Content-Type'] = 'application/json';
+    return fetch('api/' + path, { method: method, headers: headers, body: body ? JSON.stringify(body) : undefined })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, status: r.status, body: j }; }); });
+  }
+  function pill(text, kind) { return '<span class="pill ' + kind + '">' + text + '</span>'; }
+
+  function refresh() {
+    fetch('api/status', { headers: { 'X-Requested-With': 'cloudflared-ui' } })
+      .then(function (r) { return r.json(); })
+      .then(function (s) {
+        var svc = s.service || 'unknown';
+        var map = { active: ['stateActive', 'ok'], inactive: ['stateInactive', 'off'],
+                    failed: ['stateFailed', 'err'], unknown: ['stateUnknown', 'warn'] };
+        var m = map[svc] || map.unknown;
+        q('svc').innerHTML = pill(T(m[0]), m[1]);
+        q('conn').textContent = (s.metrics && s.metrics.connections) ? s.metrics.connections : '0';
+        q('req').textContent = (s.metrics && s.metrics.requests) ? s.metrics.requests : '0';
+        q('ver').textContent = s.version || '—';
+        q('fp').textContent = s.token_set
+          ? T('fpSet').replace('{fp}', s.token_fp || '')
+          : T('fpUnset');
+      })
+      .catch(function () { q('svc').innerHTML = pill(T('stateUnknown'), 'err'); });
+  }
+
+  q('save').addEventListener('click', function () {
+    var token = q('token').value.trim();
+    if (!token) { setMsg('msgEmpty', 'err'); return; }
+    setMsg('msgSaving');
+    api('POST', 'token', { token: token }).then(function (res) {
+      if (res.ok) { q('token').value = ''; setMsg('msgSaved', 'ok'); setTimeout(refresh, 3000); return; }
+      msgKey = null;
+      msg.className = 'msg err';
+      msg.textContent = T('msgSaveFail') + ((res.body && res.body.error) || res.status);
+    }).catch(function () { setMsg('msgNetFail', 'err'); });
+  });
+
+  q('clear').addEventListener('click', function () {
+    if (!confirm(T('confirmClear'))) return;
+    api('DELETE', 'token').then(function (res) {
+      if (res.ok) { setMsg('msgCleared', 'ok'); setTimeout(refresh, 2000); return; }
+      msgKey = null;
+      msg.className = 'msg err';
+      msg.textContent = T('msgClearFail') + ((res.body && res.body.error) || res.status);
+    }).catch(function () { setMsg('msgNetFail', 'err'); });
+  });
+
+  // 语言选择：auto 表示跟随浏览器
+  var sel = q('lang');
+  var saved = null;
+  try { saved = localStorage.getItem(LS_KEY); } catch (e) {}
+  sel.value = (saved === 'zh' || saved === 'en') ? saved : 'auto';
+  current = detect();
+  sel.addEventListener('change', function () {
+    if (sel.value === 'auto') {
+      try { localStorage.removeItem(LS_KEY); } catch (e) {}
+    } else {
+      try { localStorage.setItem(LS_KEY, sel.value); } catch (e) {}
+    }
+    msgKey = null;
+    current = detect();
+    apply();
+  });
+
+  apply();
+  setInterval(refresh, 5000);
+})();
+</script>
+</body>
+</html>
